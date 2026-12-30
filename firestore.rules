@@ -1,0 +1,70 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} { allow read, write: if false; }
+
+    function isSignedIn() { return request.auth != null; }
+    function isValidId(id) { return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function isOwner(uid) { return isSignedIn() && request.auth.uid == uid; }
+    function isVerifiedOwner(uid) { return isOwner(uid) && request.auth.token.email_verified == true; }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function hasOnlyFields(fields) { return incoming().keys().hasOnly(fields) && incoming().keys().hasAll(fields); }
+    function validTime() { return incoming().createdAt == request.time && incoming().updatedAt == request.time; }
+
+    match /users/{uid} {
+      allow get: if isOwner(uid);
+      allow list: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isVerifiedOwner(uid) && incoming().ownerUid == uid && validTime()
+        && hasOnlyFields(['ownerUid','displayName','username','bio','visibility','preferredGenres','timezone','showJapaneseTitles','createdAt','updatedAt'])
+        && incoming().displayName is string && incoming().displayName.size() <= 60
+        && incoming().username is string && incoming().username.size() <= 40
+        && incoming().bio is string && incoming().bio.size() <= 300
+        && incoming().preferredGenres is list && incoming().preferredGenres.size() <= 12;
+      allow update: if isVerifiedOwner(uid) && existing().ownerUid == uid
+        && incoming().ownerUid == existing().ownerUid && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName','username','bio','visibility','preferredGenres','timezone','showJapaneseTitles','updatedAt']);
+      allow delete: if isVerifiedOwner(uid);
+
+      match /library/{entryId} {
+        allow get, list: if isOwner(uid) && resource.data.ownerUid == uid;
+        allow create: if isVerifiedOwner(uid) && isValidId(entryId) && incoming().ownerUid == uid
+          && existsAfter(/databases/$(database)/documents/users/$(uid))
+          && incoming().createdAt == request.time && incoming().updatedAt == request.time
+          && hasOnlyFields(['ownerUid','uid','provider','externalId','mediaType','subtype','titleRomaji','titleEnglish','titleNative','coverImage','genres','format','mediaStatus','averageScore','status','progress','totalKnown','personalScore','startedAt','completedAt','notes','isFavorite','clientUpdatedAt','createdAt','updatedAt']);
+        allow update: if isVerifiedOwner(uid) && isValidId(entryId) && existing().ownerUid == uid
+          && incoming().ownerUid == uid && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['status','progress','totalKnown','personalScore','startedAt','completedAt','notes','isFavorite','clientUpdatedAt','updatedAt']);
+        allow delete: if isVerifiedOwner(uid) && existing().ownerUid == uid;
+      }
+
+      match /lists/{listId} {
+        allow get, list: if isOwner(uid) && resource.data.ownerUid == uid;
+        allow create: if isVerifiedOwner(uid) && isValidId(listId) && incoming().ownerUid == uid
+          && existsAfter(/databases/$(database)/documents/users/$(uid))
+          && incoming().createdAt == request.time && incoming().updatedAt == request.time
+          && hasOnlyFields(['ownerUid','id','name','description','visibility','itemUids','createdAt','updatedAt'])
+          && incoming().name is string && incoming().name.size() <= 60
+          && incoming().itemUids is list && incoming().itemUids.size() <= 200;
+        allow update: if isVerifiedOwner(uid) && isValidId(listId) && existing().ownerUid == uid
+          && incoming().ownerUid == uid && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name','description','visibility','itemUids','updatedAt']);
+        allow delete: if isVerifiedOwner(uid) && existing().ownerUid == uid;
+      }
+
+      match /playbackProgress/{progressId} {
+        allow get, list: if isOwner(uid) && resource.data.ownerUid == uid;
+        allow create, update: if isVerifiedOwner(uid) && isValidId(progressId) && incoming().ownerUid == uid
+          && incoming().positionSeconds is number && incoming().positionSeconds >= 0
+          && incoming().durationSeconds is number && incoming().durationSeconds >= 0
+          && incoming().completed is bool && incoming().updatedAt == request.time
+          && hasOnlyFields(['ownerUid','animeId','episodeId','positionSeconds','durationSeconds','completed','clientUpdatedAt','updatedAt']);
+        allow delete: if isVerifiedOwner(uid) && existing().ownerUid == uid;
+      }
+    }
+  }
+}

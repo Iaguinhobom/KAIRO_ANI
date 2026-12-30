@@ -1,0 +1,9 @@
+import type { CustomList, LibraryEntry, UserProfile } from '../types/kairo';
+const STORAGE_KEYS={LIBRARY:'kairo_library_v1',LISTS:'kairo_custom_lists_v1',PROFILE:'kairo_profile_v1'} as const;
+export function getDefaultProfile():UserProfile{let timezone='America/Sao_Paulo';try{timezone=Intl.DateTimeFormat().resolvedOptions().timeZone||timezone;}catch{/* mantém fallback */}return{displayName:'Explorador KAIRO',username:'explorador',bio:'',visibility:'PRIVATE',preferredGenres:['Fantasy','Mystery','Adventure'],timezone,showJapaneseTitles:true,createdAt:new Date().toISOString()};}
+export function loadLibraryEntries():LibraryEntry[]{try{const raw=window.localStorage.getItem(STORAGE_KEYS.LIBRARY);if(!raw)return[];const parsed=JSON.parse(raw) as unknown;return Array.isArray(parsed)?parsed as LibraryEntry[]:[];}catch{return[];}}
+export function saveLibraryEntries(entries:LibraryEntry[]):void{try{window.localStorage.setItem(STORAGE_KEYS.LIBRARY,JSON.stringify(entries));}catch{/* evita quota */}}
+export function loadCustomLists():CustomList[]{try{const raw=window.localStorage.getItem(STORAGE_KEYS.LISTS);if(!raw)return[];const parsed=JSON.parse(raw) as unknown;return Array.isArray(parsed)?parsed as CustomList[]:[];}catch{return[];}}
+export function saveCustomLists(lists:CustomList[]):void{try{window.localStorage.setItem(STORAGE_KEYS.LISTS,JSON.stringify(lists));}catch{/* ignora quota */}}
+export function loadUserProfile():UserProfile{try{const raw=window.localStorage.getItem(STORAGE_KEYS.PROFILE);if(!raw)return getDefaultProfile();const parsed=JSON.parse(raw) as Partial<UserProfile>;return{...getDefaultProfile(),...parsed,preferredGenres:Array.isArray(parsed.preferredGenres)?parsed.preferredGenres:['Fantasy','Mystery','Adventure']};}catch{return getDefaultProfile();}}
+export function saveUserProfile(profile:UserProfile):void{try{window.localStorage.setItem(STORAGE_KEYS.PROFILE,JSON.stringify(profile));}catch{/* ignora quota */}}

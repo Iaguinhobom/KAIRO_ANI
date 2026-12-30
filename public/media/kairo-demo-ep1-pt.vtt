@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:04.500
+Bem-vindo ao Player Nativo do KAIRO (S01:E01).
+
+00:00:04.800 --> 00:00:09.500
+Este vídeo MP4 é local, licenciado para teste e sem bloqueios de CORS.
+
+00:00:09.800 --> 00:00:14.200
+Você pode testar pausa, avanço, volume, modo cinema e troca de fonte HLS.
+
+00:00:14.500 --> 00:00:17.800
+O progresso fica salvo localmente e sincroniza opcionalmente no Firebase.

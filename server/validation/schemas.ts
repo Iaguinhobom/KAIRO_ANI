@@ -1,0 +1,12 @@
+import { z } from 'zod';
+export const mediaTypeSchema = z.enum(['ANIME', 'MANGA']).default('ANIME');
+export const seasonSchema = z.enum(['WINTER', 'SPRING', 'SUMMER', 'FALL']);
+export const statusSchema = z.enum(['FINISHED','RELEASING','NOT_YET_RELEASED','CANCELLED','HIATUS']);
+export const formatSchema = z.enum(['TV','TV_SHORT','MOVIE','SPECIAL','OVA','ONA','MUSIC','MANGA','NOVEL','ONE_SHOT']);
+export const sortSchema = z.enum(['POPULARITY_DESC','SCORE_DESC','TRENDING_DESC','START_DATE_DESC']);
+export const originSchema = z.enum(['JP','KR','CN','TW']);
+export const catalogSearchQuerySchema = z.object({type:mediaTypeSchema,q:z.string().trim().max(120).optional().default(''),genre:z.string().trim().max(48).optional().default(''),year:z.coerce.number().int().min(1940).max(2030).optional(),season:seasonSchema.optional(),format:formatSchema.optional(),status:statusSchema.optional(),origin:originSchema.optional(),sort:sortSchema.optional().default('POPULARITY_DESC'),minScore:z.coerce.number().int().min(0).max(100).optional(),page:z.coerce.number().int().min(1).max(200).optional().default(1),perPage:z.coerce.number().int().min(1).max(36).optional().default(20)});
+export const rankingsQuerySchema = z.object({type:mediaTypeSchema,category:z.enum(['popular','score','trending','genre','season']).default('popular'),genre:z.string().trim().max(48).optional().default(''),year:z.coerce.number().int().min(1940).max(2030).optional(),season:seasonSchema.optional(),page:z.coerce.number().int().min(1).max(50).optional().default(1)});
+export const titleParamsSchema = z.object({type:z.enum(['ANIME','MANGA']),id:z.coerce.number().int().positive().max(100_000_000)});
+export const scheduleQuerySchema = z.object({days:z.coerce.number().int().min(1).max(7).optional().default(7),offsetDays:z.coerce.number().int().min(-3).max(7).optional().default(0)});
+export type CatalogSearchInput = z.infer<typeof catalogSearchQuerySchema>;

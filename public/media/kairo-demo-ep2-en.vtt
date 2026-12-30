@@ -1,0 +1,10 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:04.500
+Episode 2 — Auto-next and episode switching test (S01:E02).
+
+00:00:04.800 --> 00:00:10.000
+When S01:E01 ends, KAIRO advances automatically if autoplay next is enabled.
+
+00:00:10.300 --> 00:00:14.500
+WebVTT subtitles, audio, and adaptive quality run directly inside the KAIRO player.

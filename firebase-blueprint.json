@@ -1,0 +1,69 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Perfil privado do usuário do KAIRO e preferências de idioma/fuso horário.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {"type":"string","description":"Firebase Auth UID do proprietário.","minLength":1,"maxLength":128,"pattern":"^[a-zA-Z0-9_\\-]+$"},
+        "displayName": {"type":"string","description":"Nome exibido no app.","minLength":1,"maxLength":60},
+        "username": {"type":"string","description":"Identificador curto escolhido pelo usuário.","minLength":1,"maxLength":40},
+        "bio": {"type":"string","description":"Biografia curta.","maxLength":300},
+        "visibility": {"type":"string","enum":["PRIVATE","PUBLIC"]},
+        "preferredGenres": {"type":"array","description":"Até 12 gêneros favoritos."},
+        "timezone": {"type":"string","minLength":1,"maxLength":64},
+        "showJapaneseTitles": {"type":"boolean"},
+        "createdAt": {"type":"string","format":"date-time"},
+        "updatedAt": {"type":"string","format":"date-time"}
+      },
+      "required":["ownerUid","displayName","username","bio","visibility","preferredGenres","timezone","showJapaneseTitles","createdAt","updatedAt"]
+    },
+    "LibraryEntry": {
+      "title":"LibraryEntry","description":"Item salvo na biblioteca pessoal de animes ou mangás.","type":"object",
+      "properties": {
+        "ownerUid":{"type":"string","minLength":1,"maxLength":128,"pattern":"^[a-zA-Z0-9_\\-]+$"},
+        "uid":{"type":"string","minLength":3,"maxLength":128},
+        "provider":{"type":"string","enum":["ANILIST","OMEGATECH"]},
+        "externalId":{"type":"integer"},"mediaType":{"type":"string","enum":["ANIME","MANGA"]},
+        "subtype":{"type":"string","maxLength":24},"titleRomaji":{"type":"string","minLength":1,"maxLength":240},
+        "titleEnglish":{"type":"string","maxLength":240},"titleNative":{"type":"string","maxLength":240},
+        "coverImage":{"type":"string","maxLength":500},"genres":{"type":"array","description":"Até 12 gêneros."},
+        "format":{"type":"string","maxLength":24},"mediaStatus":{"type":"string","maxLength":24},
+        "averageScore":{"type":"number"},"status":{"type":"string","enum":["ACTIVE","COMPLETED","PLANNING","PAUSED","DROPPED"]},
+        "progress":{"type":"integer"},"totalKnown":{"type":"integer"},"personalScore":{"type":"number"},
+        "startedAt":{"type":"string","maxLength":32},"completedAt":{"type":"string","maxLength":32},
+        "notes":{"type":"string","maxLength":2000},"isFavorite":{"type":"boolean"},
+        "clientUpdatedAt":{"type":"string","maxLength":40},"createdAt":{"type":"string","format":"date-time"},"updatedAt":{"type":"string","format":"date-time"}
+      },
+      "required":["ownerUid","uid","provider","externalId","mediaType","subtype","titleRomaji","genres","status","progress","notes","isFavorite","clientUpdatedAt","createdAt","updatedAt"]
+    },
+    "CustomList": {
+      "title":"CustomList","description":"Lista personalizada criada pelo usuário.","type":"object",
+      "properties": {
+        "ownerUid":{"type":"string","minLength":1,"maxLength":128,"pattern":"^[a-zA-Z0-9_\\-]+$"},
+        "id":{"type":"string","minLength":1,"maxLength":128,"pattern":"^[a-zA-Z0-9_\\-]+$"},
+        "name":{"type":"string","minLength":1,"maxLength":60},"description":{"type":"string","maxLength":200},
+        "visibility":{"type":"string","enum":["PRIVATE","PUBLIC"]},"itemUids":{"type":"array","description":"Até 200 referências de obras."},
+        "createdAt":{"type":"string","format":"date-time"},"updatedAt":{"type":"string","format":"date-time"}
+      },
+      "required":["ownerUid","id","name","description","visibility","itemUids","createdAt","updatedAt"]
+    },
+    "PlaybackProgress": {
+      "title":"PlaybackProgress","description":"Progresso de reprodução de episódios no Player Nativo KAIRO por usuário autenticado.","type":"object",
+      "properties": {
+        "ownerUid":{"type":"string","minLength":1,"maxLength":128,"pattern":"^[a-zA-Z0-9_\\-]+$"},
+        "animeId":{"type":"string","minLength":1,"maxLength":120,"pattern":"^[a-zA-Z0-9_\\-]+$"},
+        "episodeId":{"type":"string","minLength":1,"maxLength":120,"pattern":"^[a-zA-Z0-9_\\-]+$"},
+        "positionSeconds":{"type":"number"},"durationSeconds":{"type":"number"},"completed":{"type":"boolean"},
+        "clientUpdatedAt":{"type":"string","maxLength":40},"updatedAt":{"type":"string","format":"date-time"}
+      },
+      "required":["ownerUid","animeId","episodeId","positionSeconds","durationSeconds","completed","clientUpdatedAt","updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}":{"schema":{"$ref":"#/entities/UserProfile"},"description":"Perfil privado e preferências de sincronização do usuário autenticado."},
+    "/users/{uid}/library/{entryId}":{"schema":{"$ref":"#/entities/LibraryEntry"},"description":"Itens da biblioteca pessoal sincronizados do usuário autenticado."},
+    "/users/{uid}/lists/{listId}":{"schema":{"$ref":"#/entities/CustomList"},"description":"Listas personalizadas do usuário autenticado."},
+    "/users/{uid}/playbackProgress/{progressId}":{"schema":{"$ref":"#/entities/PlaybackProgress"},"description":"Progresso de reprodução por episódio sincronizado para o usuário autenticado."}
+  }
+}

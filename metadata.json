@@ -1,0 +1,6 @@
+{
+  "name": "KAIRO",
+  "description": "Plataforma de descoberta, catálogo e acompanhamento de animes, mangás, manhwas e manhuas com dados reais.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
